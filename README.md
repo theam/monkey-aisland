@@ -9,59 +9,10 @@ Three scenes: a lookout point above the harbour, a dock with a small and unwante
 exhibition about the company, and a bar called El Patilla containing three engineers,
 a barman, and two monkeys who decide who gets hired.
 
-```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run lint       # static code checks
-npm test           # unit tests
-npm run test:game  # browser-level game checks and screenshots
-npm run build      # -> dist/, a static site
-npm run preview    # serve the built site
-npm run shots      # screenshots + checks (needs `npm run dev` running)
-npm run social-card # re-render the link preview image (needs `npm run dev` running)
-npm run promo-video # render the promo video to video/ (needs `npm run dev` and ffmpeg)
-```
+**[Play it at monkeyaisland.theagilemonkeys.com](https://monkeyaisland.theagilemonkeys.com/)**
+— it runs in the browser, there is nothing to install, and it takes a few minutes.
 
-`npm run shots` drives the real game in headless Chromium: it writes every screen
-to `shots/` at an exact integer scale (`-- --scale 4`), walks every conversation
-looking for dead ends and nodes with no way out, and runs pixel assertions for
-the specific bugs that have bitten this project — a line drawn through one of
-the dock paintings, lettering overflowing its sign, dialogue timing that clamps
-long lines into being unreadable. It exits non-zero when something regresses, so
-it works in CI. Judging 320×200 pixel art needs full-resolution images, not
-eyeballing a scaled-down browser window.
-
-The link preview (the picture LinkedIn, Slack, WhatsApp and X show when someone
-shares the game) is `public/social-card.png`: the title card at 4x, cropped to
-1200×630. `npm run social-card` photographs it from the running game, so rerun
-that whenever the title card changes. The tags are in `index.html`, and
-`npm run shots` checks that the image they point at exists at the size they claim.
-
-### The promo video
-
-Not a trailer: a trailer for a five-minute game would last about as long as the
-game. Instead the trailer is a character — a used-ship salesman in a loud jacket,
-arms going, selling the company and the game at speed on a black stage — until
-the player asks whether it wouldn't be faster to just play it.
-
-The script is `src/promo/script.ts`, written like a screenplay: lines, pauses,
-the salesman's body language, and the cues (the door, the music stopping). Edit
-it and open <http://localhost:5173/promo.html> to watch it with the music; it
-plays, scrubs, and switches between 16:9 and 1:1. Every claim it makes about the
-company is true — keep it that way.
-
-```bash
-npm run promo-video                      # video/monkey-aisland-promo-wide.mp4, 1920x1080
-npm run promo-video -- --format square   # 1080x1080, for feeds
-npm run promo-video -- --no-crickets     # leave the awkward silence silent
-```
-
-Every frame is painted by the game's own code (the salesman is a puppet like the
-rest of the cast, `src/promo/salesman.ts`), piped raw to ffmpeg and scaled up
-with nearest-neighbour by a whole number, so the pixels stay square. The theme
-fades in from where the tune drops, stops dead at the interruption, and fades
-back in from the same bar when the salesman recovers. `promo.html` is a dev page:
-`vite build` only builds `index.html`, so the promo never ships with the game.
+[![The title card: The Agile Monkeys present The Monkey AIsland. A pirate hiring game. No actual monkeys were consulted.](public/social-card.png)](https://monkeyaisland.theagilemonkeys.com/)
 
 ---
 
@@ -78,9 +29,10 @@ back in from the same bar when the salesman recovers. `promo.html` is a dev page
 | **Progress** | Not saved. The game is a few minutes long, so every visit starts at the top of the path and the intro is always seen. |
 | **Size** | ~250 KB of code (~50 KB gzipped) plus a 2.9 MB music file. No runtime dependencies except `js-yaml`. |
 
-Apart from that one music file, there is not a single binary asset in this repository —
-all the art is code. That is partly a technical flex and partly the point: the game is
-text, and text can be reviewed in a pull request.
+Apart from that one music file and the picture at the top of this page (a screenshot of
+the title card, used for link previews), there is not a single binary asset in this
+repository — all the art is code. That is partly a technical flex and partly the point:
+the game is text, and text can be reviewed in a pull request.
 
 ---
 
@@ -395,6 +347,64 @@ hiring decision, and the game says so.
 
 Ask Jaime or Javi about the challenges to start. The duel lives entirely in
 `dialog-duel.yaml`, so adding rounds is a copy-paste job.
+
+---
+
+## Developing
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run lint       # static code checks
+npm test           # unit tests
+npm run test:game  # browser-level game checks and screenshots
+npm run build      # -> dist/, a static site
+npm run preview    # serve the built site
+npm run shots      # screenshots + checks (needs `npm run dev` running)
+npm run social-card # re-render the link preview image (needs `npm run dev` running)
+npm run promo-video # render the promo video to video/ (needs `npm run dev` and ffmpeg)
+```
+
+`npm run shots` drives the real game in headless Chromium: it writes every screen
+to `shots/` at an exact integer scale (`-- --scale 4`), walks every conversation
+looking for dead ends and nodes with no way out, and runs pixel assertions for
+the specific bugs that have bitten this project — a line drawn through one of
+the dock paintings, lettering overflowing its sign, dialogue timing that clamps
+long lines into being unreadable. It exits non-zero when something regresses, so
+it works in CI. Judging 320×200 pixel art needs full-resolution images, not
+eyeballing a scaled-down browser window.
+
+The link preview (the picture LinkedIn, Slack, WhatsApp and X show when someone
+shares the game) is `public/social-card.png`: the title card at 4x, cropped to
+1200×630. `npm run social-card` photographs it from the running game, so rerun
+that whenever the title card changes. The tags are in `index.html`, and
+`npm run shots` checks that the image they point at exists at the size they claim.
+
+### The promo video
+
+Not a trailer: a trailer for a five-minute game would last about as long as the
+game. Instead the trailer is a character — a used-ship salesman in a loud jacket,
+arms going, selling the company and the game at speed on a black stage — until
+the player asks whether it wouldn't be faster to just play it.
+
+The script is `src/promo/script.ts`, written like a screenplay: lines, pauses,
+the salesman's body language, and the cues (the door, the music stopping). Edit
+it and open <http://localhost:5173/promo.html> to watch it with the music; it
+plays, scrubs, and switches between 16:9 and 1:1. Every claim it makes about the
+company is true — keep it that way.
+
+```bash
+npm run promo-video                      # video/monkey-aisland-promo-wide.mp4, 1920x1080
+npm run promo-video -- --format square   # 1080x1080, for feeds
+npm run promo-video -- --no-crickets     # leave the awkward silence silent
+```
+
+Every frame is painted by the game's own code (the salesman is a puppet like the
+rest of the cast, `src/promo/salesman.ts`), piped raw to ffmpeg and scaled up
+with nearest-neighbour by a whole number, so the pixels stay square. The theme
+fades in from where the tune drops, stops dead at the interruption, and fades
+back in from the same bar when the salesman recovers. `promo.html` is a dev page:
+`vite build` only builds `index.html`, so the promo never ships with the game.
 
 ---
 
