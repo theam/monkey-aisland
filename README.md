@@ -11,6 +11,8 @@ a barman, and two monkeys who decide who gets hired.
 
 **[Play it at monkeyaisland.theagilemonkeys.com](https://monkeyaisland.theagilemonkeys.com/)**
 — it runs in the browser, there is nothing to install, and it takes a few minutes.
+There is also a [38-second 90s TV commercial](https://www.youtube.com/watch?v=GY3RKPDSDOo)
+for it.
 
 [![The title card: The Agile Monkeys present The Monkey AIsland. A pirate hiring game. No actual monkeys were consulted.](public/social-card.png)](https://monkeyaisland.theagilemonkeys.com/)
 
