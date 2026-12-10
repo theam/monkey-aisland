@@ -66,6 +66,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 describe('the allowlist', () => {
@@ -187,9 +188,26 @@ describe('what reaches PostHog', () => {
   })
 
   it('accepts and drops events when there is no token for the host', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
     const response = await send(post(opened, { host: PREVIEW }), env({ POSTHOG_DEV_KEY: undefined }))
     expect(response.status).toBe(204)
     expect(forwarded).toHaveLength(0)
+  })
+
+  it('logs which secret is missing, since the response cannot say', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await send(post(opened), env({ POSTHOG_KEY: undefined }))
+    await send(post(opened, { host: PREVIEW }), env({ POSTHOG_DEV_KEY: '' }))
+    expect(error.mock.calls.map((call) => String(call[0]))).toEqual([
+      `no PostHog token for ${PROD}: set the Worker secret POSTHOG_KEY`,
+      `no PostHog token for ${PREVIEW}: set the Worker secret POSTHOG_DEV_KEY`,
+    ])
+  })
+
+  it('logs nothing when the token is there', async () => {
+    const error = vi.spyOn(console, 'error')
+    await send(post(opened))
+    expect(error).not.toHaveBeenCalled()
   })
 
   it('sends the checked properties, an anonymous event and the address for the country', async () => {
