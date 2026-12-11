@@ -295,10 +295,18 @@ has no token. The tokens are Worker secrets:
 
 ```bash
 npx wrangler secret put POSTHOG_KEY       # production project token (phc_…)
-npx wrangler secret put POSTHOG_DEV_KEY   # optional: preview URLs and wrangler dev
+npx wrangler secret put POSTHOG_DEV_KEY   # preview URLs and wrangler dev
 ```
 
-Without a token the Worker accepts events and drops them. `npm run dev` has no Worker at
+Secrets, not variables. If you add them in the Cloudflare dashboard, pick the **Secret**
+type: a "Text" variable is replaced by the next deploy, which takes `vars` from
+`wrangler.jsonc` and prints the ones it removes in its log. Both names are listed under
+`secrets.required` in `wrangler.jsonc`, so a deploy fails when one is missing, and the
+deploy workflow checks they are secrets before it runs. For `wrangler dev`, put them in
+`.dev.vars`.
+
+Without a token the Worker accepts events, drops them, and logs which secret is missing
+(`npx wrangler tail`). `npm run dev` has no Worker at
 all, so nothing leaves a local run, and automated browsers (the CI checks) never send.
 Add `?analytics` to the URL to print events to the console instead of sending them. That
 is the fastest way to see the funnel while editing content.

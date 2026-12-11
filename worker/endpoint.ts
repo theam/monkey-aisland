@@ -12,7 +12,9 @@
  *     (events.ts).
  *
  * Accepted events get 204 whether or not they are forwarded, so the response
- * tells a forger nothing about which project they reached, if any.
+ * tells a forger nothing about which project they reached, if any. That also
+ * means a missing token is invisible from outside: the Worker logs it instead
+ * (`wrangler tail`), naming the secret to set.
  */
 
 import { parseEvent, type GameEvent } from './events'
@@ -23,7 +25,7 @@ export interface Env {
   EVENT_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
   /** Production PostHog project token. A Worker secret. */
   POSTHOG_KEY?: string
-  /** Development project token, for preview URLs and `wrangler dev`. Optional secret. */
+  /** Development project token, for preview URLs and `wrangler dev`. A Worker secret. */
   POSTHOG_DEV_KEY?: string
   /** PostHog ingestion host. */
   POSTHOG_HOST?: string
@@ -73,6 +75,7 @@ export async function handleEvent(request: Request, url: URL, env: Env, ctx: Con
 
   const key = projectToken(url.hostname, env)
   if (key) ctx.waitUntil(forward(postHogEvent(event, key, address), env))
+  else console.error(`no PostHog token for ${url.hostname}: set the Worker secret ${tokenName(url.hostname, env)}`)
   return empty(204)
 }
 
@@ -82,11 +85,16 @@ export async function handleEvent(request: Request, url: URL, env: Env, ctx: Con
  * or nowhere when it has no token.
  */
 export function projectToken(hostname: string, env: Env): string | undefined {
+  return env[tokenName(hostname, env)] || undefined
+}
+
+/** The secret that holds the token for events from this host. */
+export function tokenName(hostname: string, env: Env): 'POSTHOG_KEY' | 'POSTHOG_DEV_KEY' {
   const production = (env.PRODUCTION_HOSTS ?? '')
     .split(',')
     .map((host) => host.trim())
     .filter(Boolean)
-  return (production.includes(hostname) ? env.POSTHOG_KEY : env.POSTHOG_DEV_KEY) || undefined
+  return production.includes(hostname) ? 'POSTHOG_KEY' : 'POSTHOG_DEV_KEY'
 }
 
 export function postHogEvent(event: GameEvent, token: string, address: string, now = new Date()) {

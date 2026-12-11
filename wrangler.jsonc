@@ -3,8 +3,8 @@
   "name": "monkey-aisland",
   // The game is static files. The Worker only answers /api/event: it checks
   // analytics events and forwards them to PostHog with a token kept in its
-  // secrets (POSTHOG_KEY, and optionally POSTHOG_DEV_KEY), so no token ever
-  // reaches the browser.
+  // secrets (POSTHOG_KEY and POSTHOG_DEV_KEY), so no token ever reaches the
+  // browser.
   "main": "worker/index.ts",
   "compatibility_date": "2026-08-10",
   "workers_dev": true,
@@ -20,6 +20,15 @@
     // Events from these hosts go to the production project; any other host
     // (preview URLs, wrangler dev) to the development one.
     "PRODUCTION_HOSTS": "monkeyaisland.theagilemonkeys.com,monkey-aisland.the-agile-monkeys-innovation-lab.workers.dev"
+  },
+  // The PostHog tokens are secrets, set with `wrangler secret put`, never vars.
+  // A deploy replaces every var with the ones above, so a token added in the
+  // dashboard as a "Text" variable is deleted by the next deploy, and printed
+  // in its log on the way out. Listed here, a deploy fails when either secret
+  // is missing, instead of shipping a Worker that drops every event; and
+  // `wrangler dev` reads exactly these two from .dev.vars.
+  "secrets": {
+    "required": ["POSTHOG_KEY", "POSTHOG_DEV_KEY"]
   },
   // A real visit sends a dozen events over several minutes. Sixty a minute from
   // one address leaves room for an office full of players behind one IP and
